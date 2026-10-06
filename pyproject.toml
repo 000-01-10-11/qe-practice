@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quote-engine"
+version = "2.7.0"
+description = "Freight rate quoting service for the Kestrel Freight booking portal"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.0,<2.3",
+    "pandas>=2.2,<2.3",
+]
+
+[tool.setuptools.packages.find]
+include = ["quote_engine*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "contract: slow rate-table contract tests against the published carrier tariffs",
+    "critical: guards money or quote integrity; see docs/testing-policy.md",
+]

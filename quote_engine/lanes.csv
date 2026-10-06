@@ -1,0 +1,13 @@
+origin,destination,equipment,miles,rate_per_mile
+DAL,MEM,dry_van,452,2.41
+DAL,MEM,reefer,452,2.88
+MEM,ATL,dry_van,388,2.37
+MEM,ATL,reefer,388,2.91
+ATL,CLT,dry_van,244,2.62
+CHI,DET,dry_van,283,2.55
+CHI,DET,flatbed,283,3.04
+DEN,SLC,dry_van,521,2.19
+PHX,LAX,dry_van,372,2.74
+PHX,LAX,reefer,372,3.22
+HOU,SAT,dry_van,197,2.83
+KCI,STL,dry_van,248,2.46
