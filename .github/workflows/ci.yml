@@ -8,20 +8,27 @@ on:
 
 jobs:
   test:
-    name: test
-    runs-on: ubuntu-latest
+    name: test (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
           pip install -e .
+
+      - name: Runner info
+        run: echo "cores=$(python -c 'import os; print(os.cpu_count())')"
 
       - name: Test
         run: python -m pytest -q -rf --junitxml=reports/junit.xml
@@ -30,5 +37,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: junit
+          name: junit-${{ matrix.os }}-py${{ matrix.python }}
           path: reports/junit.xml
