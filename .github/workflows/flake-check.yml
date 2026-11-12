@@ -1,0 +1,32 @@
+name: Flake check
+
+# Re-runs the unit suite several times in one job, with a different test order each
+# time, and reports how often each test failed. Used to measure suite stability.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Number of repeated runs"
+        default: "10"
+      workers:
+        description: "pytest-xdist workers per run"
+        default: "4"
+
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-dev.txt
+          pip install -e .
+      - name: Repeat the unit suite
+        env:
+          RUNS: ${{ inputs.runs }}
+          WORKERS: ${{ inputs.workers }}
+        run: python scripts/flake_check.py --runs "$RUNS" --workers "$WORKERS"

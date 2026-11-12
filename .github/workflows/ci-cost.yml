@@ -1,0 +1,26 @@
+name: CI cost report
+
+# Prices every finished CI run the way GitHub bills private repositories:
+# each job is rounded up to a whole minute and charged at its runner's rate.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch job timings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}" > run.json
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs?per_page=100" > jobs.json
+      - name: Price the run
+        run: python3 scripts/ci_cost.py run.json jobs.json >> "$GITHUB_STEP_SUMMARY"
