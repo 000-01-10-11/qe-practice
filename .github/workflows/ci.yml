@@ -30,8 +30,9 @@ jobs:
       - name: Runner info
         run: echo "cores=$(python -c 'import os; print(os.cpu_count())')"
 
+      # Parallel run added to bring the suite under 10 minutes (see #212).
       - name: Test
-        run: python -m pytest -q -rf --junitxml=reports/junit.xml
+        run: python -m pytest -n auto -q -rf --junitxml=reports/junit.xml
 
       - name: Upload test report
         if: always()
