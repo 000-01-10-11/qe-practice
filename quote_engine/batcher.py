@@ -14,26 +14,25 @@ class QuoteBatcher:
         self._sink = sink
         self._interval = interval
         self._pending: list = []
+        self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, name="quote-batcher", daemon=True)
         self._thread.start()
 
     def submit(self, quote) -> None:
-        # Copy-on-write so the flush thread can hand the old list to the sink
-        # without holding anything while the ledger call is in flight.
-        pending = self._pending
         quote_id = _quote_id(quote)
-        if any(_quote_id(q) == quote_id for q in pending):
-            return  # the portal re-posts on double-click; one booking per quote
-        self._pending = pending + [quote]
+        with self._lock:
+            if any(_quote_id(q) == quote_id for q in self._pending):
+                return
+            self._pending.append(quote)
 
     def submit_many(self, quotes: Iterable) -> None:
         for quote in quotes:
             self.submit(quote)
 
     def _flush(self) -> None:
-        batch = self._pending
-        self._pending = []
+        with self._lock:
+            batch, self._pending = self._pending, []
         if batch:
             self._sink(batch)
 

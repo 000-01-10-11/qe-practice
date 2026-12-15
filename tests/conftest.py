@@ -3,8 +3,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from quote_engine import rates
 
-STUB_PORT = 8765
 
 
 class _CarrierHandler(BaseHTTPRequestHandler):
@@ -40,9 +40,16 @@ class _CarrierHandler(BaseHTTPRequestHandler):
 
 @pytest.fixture
 def carrier_stub():
-    server = HTTPServer(("127.0.0.1", STUB_PORT), _CarrierHandler)
+    server = HTTPServer(("127.0.0.1", 0), _CarrierHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    yield f"http://127.0.0.1:{STUB_PORT}"
+    yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
     server.server_close()
+
+@pytest.fixture(autouse=True)
+def _restore_fuel_surcharge():
+    saved = dict(rates._state)
+    yield
+    rates._state.clear()
+    rates._state.update(saved)
